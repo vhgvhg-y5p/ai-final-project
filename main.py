@@ -2,6 +2,7 @@
 """공부시간 CSV를 읽어 과목별로 분석하는 프로그램."""
 
 import csv
+import sys
 import config
 
 
@@ -102,7 +103,12 @@ def 분석하고_출력하기(남김, 설정):
 
 
 def main():
-    설정 = config.설정()
+    if len(sys.argv) >= 2:
+        이름 = sys.argv[1]
+    else:
+        이름 = config.사용할_도메인
+
+    설정 = config.DOMAINS[이름]
     print("=== %s 분석 ===" % 설정["이름"])
 
     행들 = 읽기(설정["파일"])
@@ -113,6 +119,16 @@ def main():
     print("버린 행 수: %d  (%s)" % (
         sum(버림.values()),
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
+
+    if len(sys.argv) >= 3:
+        검색어 = sys.argv[2].strip()
+        남김 = [행 for 행 in 남김 if 행[1] == 검색어]
+
+        print("\n[검색: %s]" % 검색어)
+
+        if not 남김:
+            print("검색 결과가 없습니다.")
+            return
 
     분석하고_출력하기(남김, 설정)
 
